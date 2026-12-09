@@ -125,6 +125,17 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSendSms"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#2196F3"
+                android:text="✉️ GỬI SMS THÔNG BÁO CHO KHÁCH"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+
             <Button
                 android:id="@+id/btnTogglePayment"
                 android:layout_width="match_parent"

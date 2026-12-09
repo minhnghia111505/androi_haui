@@ -32,9 +32,6 @@
         <!-- Login -->
         <activity android:name=".ui.activity.LoginActivity" android:exported="false" />
 
-        <!-- Customer Order Lookup -->
-        <activity android:name=".ui.activity.CustomerOrderLookupActivity" android:exported="false" />
-
         <!-- Forgot Password -->
         <activity android:name=".ui.activity.ForgotPasswordActivity" android:exported="false" />
 

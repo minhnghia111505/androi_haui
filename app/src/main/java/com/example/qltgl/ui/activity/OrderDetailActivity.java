@@ -1,8 +1,11 @@
 package com.example.qltgl.ui.activity;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -41,6 +44,7 @@ public class OrderDetailActivity extends AppCompatActivity {
         binding.rvOrderDetails.setAdapter(adapter);
 
         binding.btnNextStatus.setOnClickListener(v -> changeStatusNext());
+        binding.btnSendSms.setOnClickListener(v -> sendSmsToCustomer());
         binding.btnTogglePayment.setOnClickListener(v -> togglePaymentStatus());
 
         loadOrderDetail();
@@ -114,6 +118,36 @@ public class OrderDetailActivity extends AppCompatActivity {
         if (dbHelper.updateDonHangStatus(donHangId, nextStatus)) {
             Toast.makeText(this, "Đã cập nhật trạng thái đơn", Toast.LENGTH_SHORT).show();
             loadOrderDetail();
+
+            if ("DA_XONG".equals(nextStatus)) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Gửi tin nhắn SMS")
+                        .setMessage("Đơn giặt #" + donHang.getMaDonHang() + " đã giặt xong. Bạn có muốn gửi tin nhắn SMS thông báo cho khách hàng (" + donHang.getSoDienThoai() + ") không?")
+                        .setPositiveButton("Gửi SMS", (dialog, which) -> sendSmsToCustomer())
+                        .setNegativeButton("Để sau", null)
+                        .show();
+            }
+        }
+    }
+
+    private void sendSmsToCustomer() {
+        if (donHang == null || donHang.getSoDienThoai() == null || donHang.getSoDienThoai().trim().isEmpty()) {
+            Toast.makeText(this, "Không có số điện thoại của khách hàng", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String message = "Chào " + (donHang.getTenKhachHang() != null ? donHang.getTenKhachHang() : "Khách hàng") +
+                ", đơn giặt là #" + donHang.getMaDonHang() +
+                " của bạn tại Tiệm Giặt Ủi đã giặt xong và sẵn sàng trả! Tổng tiền: " +
+                formatter.format(donHang.getTongTien()) + "đ. Mời bạn qua cửa hàng nhận đồ nhé!";
+
+        Intent smsIntent = new Intent(Intent.ACTION_VIEW);
+        smsIntent.setData(Uri.parse("smsto:" + donHang.getSoDienThoai().trim()));
+        smsIntent.putExtra("sms_body", message);
+        try {
+            startActivity(smsIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "Không thể mở ứng dụng nhắn tin SMS: " + e.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
 

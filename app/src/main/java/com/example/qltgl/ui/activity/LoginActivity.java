@@ -35,8 +35,6 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         binding.btnLogin.setOnClickListener(v -> performLogin());
-        binding.btnCustomerLookup.setOnClickListener(v -> 
-            startActivity(new Intent(this, CustomerOrderLookupActivity.class)));
         binding.tvForgotPassword.setOnClickListener(v -> 
             startActivity(new Intent(this, ForgotPasswordActivity.class)));
     }
