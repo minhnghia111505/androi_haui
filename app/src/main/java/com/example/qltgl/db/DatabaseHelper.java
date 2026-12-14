@@ -22,7 +22,7 @@ import java.util.Locale;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "LaundryManager.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     public static final String TABLE_TAI_KHOAN = "TAIKHOAN";
     public static final String TABLE_DICH_VU = "DICHVU";
@@ -69,6 +69,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 "tongTien REAL NOT NULL, " +
                 "trangThai TEXT NOT NULL, " +
                 "trangThaiThanhToan TEXT NOT NULL, " +
+                "phuongThucThanhToan TEXT, " +
+                "soTienDaThanhToan REAL DEFAULT 0, " +
+                "ngayGioThanhToan TEXT, " +
+                "ghiChuThanhToan TEXT, " +
                 "ghiChu TEXT)");
 
         db.execSQL("CREATE TABLE " + TABLE_CHI_TIET_DON_HANG + " (" +
@@ -109,12 +113,12 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_CHI_TIET_DON_HANG);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_DON_HANG);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_KHACH_HANG);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_DICH_VU);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_TAI_KHOAN);
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE " + TABLE_DON_HANG + " ADD COLUMN phuongThucThanhToan TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_DON_HANG + " ADD COLUMN soTienDaThanhToan REAL DEFAULT 0");
+            db.execSQL("ALTER TABLE " + TABLE_DON_HANG + " ADD COLUMN ngayGioThanhToan TEXT");
+            db.execSQL("ALTER TABLE " + TABLE_DON_HANG + " ADD COLUMN ghiChuThanhToan TEXT");
+        }
     }
 
     // ==========================================
@@ -431,6 +435,11 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
         if (cursor != null && cursor.moveToFirst()) {
             do {
+                int idxPhuongThuc = cursor.getColumnIndex("phuongThucThanhToan");
+                int idxSoTienTra = cursor.getColumnIndex("soTienDaThanhToan");
+                int idxNgayGioTT = cursor.getColumnIndex("ngayGioThanhToan");
+                int idxGhiChuTT = cursor.getColumnIndex("ghiChuThanhToan");
+
                 DonHang dh = new DonHang(
                         cursor.getInt(cursor.getColumnIndexOrThrow("id")),
                         cursor.getString(cursor.getColumnIndexOrThrow("maDonHang")),
@@ -442,6 +451,10 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         cursor.getDouble(cursor.getColumnIndexOrThrow("tongTien")),
                         cursor.getString(cursor.getColumnIndexOrThrow("trangThai")),
                         cursor.getString(cursor.getColumnIndexOrThrow("trangThaiThanhToan")),
+                        idxPhuongThuc != -1 ? cursor.getString(idxPhuongThuc) : null,
+                        idxSoTienTra != -1 ? cursor.getDouble(idxSoTienTra) : 0,
+                        idxNgayGioTT != -1 ? cursor.getString(idxNgayGioTT) : null,
+                        idxGhiChuTT != -1 ? cursor.getString(idxGhiChuTT) : null,
                         cursor.getString(cursor.getColumnIndexOrThrow("ghiChu"))
                 );
                 list.add(dh);
@@ -491,6 +504,17 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put("trangThaiThanhToan", newPaymentStatus);
+        return db.update(TABLE_DON_HANG, values, "id = ?", new String[]{String.valueOf(donHangId)}) > 0;
+    }
+
+    public boolean updatePaymentDetail(int donHangId, String phuongThuc, double soTien, String ngayGio, String ghiChu) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put("trangThaiThanhToan", "DA_THANH_TOAN");
+        values.put("phuongThucThanhToan", phuongThuc);
+        values.put("soTienDaThanhToan", soTien);
+        values.put("ngayGioThanhToan", ngayGio);
+        values.put("ghiChuThanhToan", ghiChu);
         return db.update(TABLE_DON_HANG, values, "id = ?", new String[]{String.valueOf(donHangId)}) > 0;
     }
 
