@@ -43,6 +43,7 @@
         <activity android:name=".ui.activity.OrderDetailActivity" android:exported="false" />
         <activity android:name=".ui.activity.ServiceManagementActivity" android:exported="false" />
         <activity android:name=".ui.activity.CustomerManagementActivity" android:exported="false" />
+        <activity android:name=".ui.activity.CustomerDetailActivity" android:exported="false" />
 
         <!-- Profile / Change Password -->
         <activity android:name=".ui.activity.ProfileActivity" android:exported="false" />

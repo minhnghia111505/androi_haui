@@ -43,7 +43,9 @@ public class CustomerManagementActivity extends AppCompatActivity {
         adapter = new CustomerAdapter(this, customerList, new CustomerAdapter.OnCustomerClickListener() {
             @Override
             public void onCustomerClick(KhachHang khachHang) {
-                showCustomerOrderHistory(khachHang);
+                Intent intent = new Intent(CustomerManagementActivity.this, CustomerDetailActivity.class);
+                intent.putExtra("KHACH_HANG_ID", khachHang.getId());
+                startActivity(intent);
             }
 
             @Override

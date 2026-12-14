@@ -688,4 +688,70 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         String[] args = argsList.isEmpty() ? null : argsList.toArray(new String[0]);
         return getDonHangByQuery(sql.toString(), args);
     }
+
+    // ==========================================
+    // KHÁCH HÀNG & LỊCH SỬ ĐƠN HÀNG (GIAI ĐOẠN 4)
+    // ==========================================
+    public static class CustomerSummary {
+        public int totalOrders = 0;
+        public double paidTotalAmount = 0;
+        public int unpaidOrdersCount = 0;
+    }
+
+    public CustomerSummary getCustomerSummary(int khachHangId, String phone) {
+        CustomerSummary summary = new CustomerSummary();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String whereClause = " (khachHangId = ? OR (soDienThoai = ? AND ? != '')) ";
+        String safePhone = phone != null ? phone.trim() : "";
+        String[] args = new String[]{String.valueOf(khachHangId), safePhone, safePhone};
+
+        // 1. Total orders count
+        Cursor c1 = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_DON_HANG + " WHERE " + whereClause, args);
+        if (c1 != null && c1.moveToFirst()) {
+            summary.totalOrders = c1.getInt(0);
+            c1.close();
+        }
+
+        // 2. Total paid amount
+        Cursor c2 = db.rawQuery("SELECT SUM(CASE WHEN soTienDaThanhToan > 0 THEN soTienDaThanhToan ELSE tongTien END) FROM " + TABLE_DON_HANG +
+                " WHERE trangThaiThanhToan = 'DA_THANH_TOAN' AND " + whereClause, args);
+        if (c2 != null && c2.moveToFirst()) {
+            summary.paidTotalAmount = c2.getDouble(0);
+            c2.close();
+        }
+
+        // 3. Total unpaid orders count
+        Cursor c3 = db.rawQuery("SELECT COUNT(*) FROM " + TABLE_DON_HANG +
+                " WHERE trangThaiThanhToan = 'CHUA_THANH_TOAN' AND " + whereClause, args);
+        if (c3 != null && c3.moveToFirst()) {
+            summary.unpaidOrdersCount = c3.getInt(0);
+            c3.close();
+        }
+
+        return summary;
+    }
+
+    public List<DonHang> getDonHangByCustomerFiltered(int khachHangId, String phone, String filterType) {
+        String safePhone = phone != null ? phone.trim() : "";
+        StringBuilder sql = new StringBuilder("SELECT * FROM " + TABLE_DON_HANG +
+                " WHERE (khachHangId = ? OR (soDienThoai = ? AND ? != ''))");
+        List<String> argsList = new ArrayList<>();
+        argsList.add(String.valueOf(khachHangId));
+        argsList.add(safePhone);
+        argsList.add(safePhone);
+
+        if ("DA_GIAO".equalsIgnoreCase(filterType)) {
+            sql.append(" AND trangThai = 'DA_GIAO'");
+        } else if ("IN_PROGRESS".equalsIgnoreCase(filterType)) {
+            sql.append(" AND trangThai IN ('MOI_NHAN', 'DANG_GIAT', 'DA_XONG')");
+        } else if ("UNPAID".equalsIgnoreCase(filterType)) {
+            sql.append(" AND trangThaiThanhToan = 'CHUA_THANH_TOAN'");
+        } else if ("PAID".equalsIgnoreCase(filterType)) {
+            sql.append(" AND trangThaiThanhToan = 'DA_THANH_TOAN'");
+        }
+
+        sql.append(" ORDER BY id DESC");
+        return getDonHangByQuery(sql.toString(), argsList.toArray(new String[0]));
+    }
 }
