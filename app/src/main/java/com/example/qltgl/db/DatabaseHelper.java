@@ -15,6 +15,7 @@ import com.example.qltgl.util.SecurityUtils;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -640,5 +641,51 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             cursor.close();
         }
         return sum;
+    }
+
+    // ==========================================
+    // LỌC ĐƠN HÀNG NÂNG CAO (GIAI ĐOẠN 3)
+    // ==========================================
+    public List<DonHang> getDonHangAdvanced(String statusCode, String query) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        Calendar cal = Calendar.getInstance();
+        String today = sdf.format(cal.getTime());
+        cal.add(Calendar.DAY_OF_MONTH, 1);
+        String tomorrow = sdf.format(cal.getTime());
+
+        StringBuilder sql = new StringBuilder("SELECT * FROM " + TABLE_DON_HANG + " WHERE 1=1");
+        List<String> argsList = new ArrayList<>();
+
+        if (query != null && !query.trim().isEmpty()) {
+            sql.append(" AND (maDonHang LIKE ? OR tenKhachHang LIKE ? OR soDienThoai LIKE ?)");
+            String pattern = "%" + query.trim() + "%";
+            argsList.add(pattern);
+            argsList.add(pattern);
+            argsList.add(pattern);
+        }
+
+        if ("MOI_NHAN".equalsIgnoreCase(statusCode) || "DANG_GIAT".equalsIgnoreCase(statusCode) ||
+                "DA_XONG".equalsIgnoreCase(statusCode) || "DA_GIAO".equalsIgnoreCase(statusCode)) {
+            sql.append(" AND trangThai = ?");
+            argsList.add(statusCode.toUpperCase());
+            sql.append(" ORDER BY id DESC");
+        } else if ("WAITING_PICKUP".equalsIgnoreCase(statusCode)) {
+            sql.append(" AND trangThai = 'DA_XONG'");
+            sql.append(" ORDER BY id DESC");
+        } else if ("OVERDUE".equalsIgnoreCase(statusCode)) {
+            sql.append(" AND trangThai != 'DA_GIAO' AND ngayHenTra IS NOT NULL AND ngayHenTra != '' AND SUBSTR(ngayHenTra, 1, 10) < ?");
+            argsList.add(today);
+            sql.append(" ORDER BY ngayHenTra ASC, id ASC");
+        } else if ("UPCOMING_DUE".equalsIgnoreCase(statusCode)) {
+            sql.append(" AND trangThai != 'DA_GIAO' AND ngayHenTra IS NOT NULL AND ngayHenTra != '' AND SUBSTR(ngayHenTra, 1, 10) BETWEEN ? AND ?");
+            argsList.add(today);
+            argsList.add(tomorrow);
+            sql.append(" ORDER BY ngayHenTra ASC, id ASC");
+        } else {
+            sql.append(" ORDER BY id DESC");
+        }
+
+        String[] args = argsList.isEmpty() ? null : argsList.toArray(new String[0]);
+        return getDonHangByQuery(sql.toString(), args);
     }
 }

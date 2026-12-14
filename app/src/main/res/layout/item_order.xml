@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardOrder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="12dp"
@@ -11,7 +12,7 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp">
+        android:padding="14dp">
 
         <TextView
             android:id="@+id/tvMaDonHang"
@@ -19,8 +20,24 @@
             android:layout_height="wrap_content"
             android:text="HD10293"
             android:textColor="@color/black"
-            android:textSize="17sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
+
+        <!-- Nhãn cảnh báo quá hạn / sắp đến hạn / chờ khách lấy -->
+        <TextView
+            android:id="@+id/tvWarningTag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_toEndOf="@id/tvMaDonHang"
+            android:layout_marginStart="8dp"
+            android:background="#D32F2F"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:text="🚨 QUÁ HẠN"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/tvTrangThai"
@@ -28,11 +45,11 @@
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
             android:background="#2196F3"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="4dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
             android:text="Mới nhận"
             android:textColor="@color/white"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -43,7 +60,7 @@
             android:layout_marginTop="6dp"
             android:text="Nguyễn Văn An (0912345678)"
             android:textColor="#424242"
-            android:textSize="15sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tvNgayNhan"
@@ -53,18 +70,45 @@
             android:layout_marginTop="4dp"
             android:text="Nhận: 2026-05-14 10:00"
             android:textColor="#757575"
-            android:textSize="13sp" />
+            android:textSize="12sp" />
 
         <TextView
-            android:id="@+id/tvTongTien"
+            android:id="@+id/tvNgayHenTra"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/tvNgayNhan"
+            android:layout_marginTop="2dp"
+            android:text="Hẹn trả: 2026-05-15"
+            android:textColor="#1976D2"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/tvTenKhachHang"
             android:layout_alignParentEnd="true"
-            android:layout_marginTop="4dp"
-            android:text="75,000 đ"
-            android:textColor="#E91E63"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTongTien"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="75,000 đ"
+                android:textColor="#E91E63"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvPaymentBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="[CHƯA THANH TOÁN]"
+                android:textColor="#E53935"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </RelativeLayout>
 </androidx.cardview.widget.CardView>

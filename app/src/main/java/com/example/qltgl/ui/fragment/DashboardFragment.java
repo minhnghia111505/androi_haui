@@ -42,8 +42,26 @@ public class DashboardFragment extends Fragment {
     private DecimalFormat formatter = new DecimalFormat("#,###");
 
     private final String[] timeFilterOptions = {"Hôm nay", "Tuần này", "Tháng này", "Tùy chọn khoảng ngày..."};
-    private final String[] statusFilters = {"Tất cả trạng thái", "Mới nhận", "Đang giặt", "Sẵn sàng trả", "Đã giao"};
-    private final String[] statusCodes = {"ALL", "MOI_NHAN", "DANG_GIAT", "DA_XONG", "DA_GIAO"};
+    private final String[] statusFilters = {
+            "Tất cả đơn hàng",
+            "Mới nhận",
+            "Đang giặt",
+            "Đã xong (Sẵn sàng trả)",
+            "Đã giao",
+            "⏰ Sắp đến hạn (24h)",
+            "🚨 Quá hạn hẹn trả",
+            "📦 Chờ khách lấy"
+    };
+    private final String[] statusCodes = {
+            "ALL",
+            "MOI_NHAN",
+            "DANG_GIAT",
+            "DA_XONG",
+            "DA_GIAO",
+            "UPCOMING_DUE",
+            "OVERDUE",
+            "WAITING_PICKUP"
+    };
 
     private String selectedFromDate = "";
     private String selectedToDate = "";
@@ -244,23 +262,7 @@ public class DashboardFragment extends Fragment {
         String selectedStatusCode = (selectedStatusIndex >= 0 && selectedStatusIndex < statusCodes.length) ? statusCodes[selectedStatusIndex] : "ALL";
 
         orderList.clear();
-        List<DonHang> rawList;
-        if (query.isEmpty()) {
-            rawList = dbHelper.getDonHangByStatus(selectedStatusCode);
-        } else {
-            List<DonHang> searchResults = dbHelper.searchDonHang(query);
-            if ("ALL".equalsIgnoreCase(selectedStatusCode)) {
-                rawList = searchResults;
-            } else {
-                rawList = new ArrayList<>();
-                for (DonHang dh : searchResults) {
-                    if (selectedStatusCode.equalsIgnoreCase(dh.getTrangThai())) {
-                        rawList.add(dh);
-                    }
-                }
-            }
-        }
-
+        List<DonHang> rawList = dbHelper.getDonHangAdvanced(selectedStatusCode, query);
         orderList.addAll(rawList);
         orderAdapter.notifyDataSetChanged();
     }
