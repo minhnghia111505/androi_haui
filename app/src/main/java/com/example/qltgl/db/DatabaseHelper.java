@@ -521,6 +521,79 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     // ==========================================
     // THỐNG KÊ (DASHBOARD ANALYTICS)
     // ==========================================
+    public static class RevenueStat {
+        public double totalRevenue = 0;
+        public double cashRevenue = 0;
+        public double transferRevenue = 0;
+        public int unpaidCount = 0;
+        public int deliveredCount = 0;
+        public int totalOrders = 0;
+    }
+
+    public RevenueStat getRevenueStatistics(String startDate, String endDate) {
+        RevenueStat stat = new RevenueStat();
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        // 1. Tổng doanh thu đã thanh toán
+        String sqlTotal = "SELECT SUM(CASE WHEN soTienDaThanhToan > 0 THEN soTienDaThanhToan ELSE tongTien END) FROM " + TABLE_DON_HANG +
+                " WHERE trangThaiThanhToan = 'DA_THANH_TOAN' AND (" +
+                " (ngayGioThanhToan IS NOT NULL AND SUBSTR(ngayGioThanhToan, 1, 10) BETWEEN ? AND ?)" +
+                " OR (ngayGioThanhToan IS NULL AND SUBSTR(ngayNhan, 1, 10) BETWEEN ? AND ?))";
+        Cursor c1 = db.rawQuery(sqlTotal, new String[]{startDate, endDate, startDate, endDate});
+        if (c1 != null && c1.moveToFirst()) {
+            stat.totalRevenue = c1.getDouble(0);
+            c1.close();
+        }
+
+        // 2. Doanh thu tiền mặt
+        String sqlCash = "SELECT SUM(CASE WHEN soTienDaThanhToan > 0 THEN soTienDaThanhToan ELSE tongTien END) FROM " + TABLE_DON_HANG +
+                " WHERE trangThaiThanhToan = 'DA_THANH_TOAN' AND phuongThucThanhToan = 'TIEN_MAT' AND (" +
+                " (ngayGioThanhToan IS NOT NULL AND SUBSTR(ngayGioThanhToan, 1, 10) BETWEEN ? AND ?)" +
+                " OR (ngayGioThanhToan IS NULL AND SUBSTR(ngayNhan, 1, 10) BETWEEN ? AND ?))";
+        Cursor c2 = db.rawQuery(sqlCash, new String[]{startDate, endDate, startDate, endDate});
+        if (c2 != null && c2.moveToFirst()) {
+            stat.cashRevenue = c2.getDouble(0);
+            c2.close();
+        }
+
+        // 3. Doanh thu chuyển khoản
+        String sqlTransfer = "SELECT SUM(CASE WHEN soTienDaThanhToan > 0 THEN soTienDaThanhToan ELSE tongTien END) FROM " + TABLE_DON_HANG +
+                " WHERE trangThaiThanhToan = 'DA_THANH_TOAN' AND phuongThucThanhToan = 'CHUYEN_KHOAN' AND (" +
+                " (ngayGioThanhToan IS NOT NULL AND SUBSTR(ngayGioThanhToan, 1, 10) BETWEEN ? AND ?)" +
+                " OR (ngayGioThanhToan IS NULL AND SUBSTR(ngayNhan, 1, 10) BETWEEN ? AND ?))";
+        Cursor c3 = db.rawQuery(sqlTransfer, new String[]{startDate, endDate, startDate, endDate});
+        if (c3 != null && c3.moveToFirst()) {
+            stat.transferRevenue = c3.getDouble(0);
+            c3.close();
+        }
+
+        // 4. Số đơn chưa thanh toán trong khoảng thời gian
+        String sqlUnpaid = "SELECT COUNT(*) FROM " + TABLE_DON_HANG + " WHERE trangThaiThanhToan = 'CHUA_THANH_TOAN' AND SUBSTR(ngayNhan, 1, 10) BETWEEN ? AND ?";
+        Cursor c4 = db.rawQuery(sqlUnpaid, new String[]{startDate, endDate});
+        if (c4 != null && c4.moveToFirst()) {
+            stat.unpaidCount = c4.getInt(0);
+            c4.close();
+        }
+
+        // 5. Số đơn đã giao trong khoảng thời gian
+        String sqlDelivered = "SELECT COUNT(*) FROM " + TABLE_DON_HANG + " WHERE trangThai = 'DA_GIAO' AND SUBSTR(ngayNhan, 1, 10) BETWEEN ? AND ?";
+        Cursor c5 = db.rawQuery(sqlDelivered, new String[]{startDate, endDate});
+        if (c5 != null && c5.moveToFirst()) {
+            stat.deliveredCount = c5.getInt(0);
+            c5.close();
+        }
+
+        // 6. Tổng số đơn tạo trong khoảng thời gian
+        String sqlTotalOrders = "SELECT COUNT(*) FROM " + TABLE_DON_HANG + " WHERE SUBSTR(ngayNhan, 1, 10) BETWEEN ? AND ?";
+        Cursor c6 = db.rawQuery(sqlTotalOrders, new String[]{startDate, endDate});
+        if (c6 != null && c6.moveToFirst()) {
+            stat.totalOrders = c6.getInt(0);
+            c6.close();
+        }
+
+        return stat;
+    }
+
     public int getTodayOrderCount() {
         SQLiteDatabase db = this.getReadableDatabase();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
@@ -560,7 +633,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
         String today = sdf.format(new Date());
-        Cursor cursor = db.rawQuery("SELECT SUM(tongTien) FROM " + TABLE_DON_HANG + " WHERE ngayNhan LIKE ? AND trangThaiThanhToan = 'DA_THANH_TOAN'", new String[]{today + "%"});
+        Cursor cursor = db.rawQuery("SELECT SUM(CASE WHEN soTienDaThanhToan > 0 THEN soTienDaThanhToan ELSE tongTien END) FROM " + TABLE_DON_HANG + " WHERE (ngayGioThanhToan LIKE ? OR (ngayGioThanhToan IS NULL AND ngayNhan LIKE ?)) AND trangThaiThanhToan = 'DA_THANH_TOAN'", new String[]{today + "%", today + "%"});
         double sum = 0;
         if (cursor != null && cursor.moveToFirst()) {
             sum = cursor.getDouble(0);
