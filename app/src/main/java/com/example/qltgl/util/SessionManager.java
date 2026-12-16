@@ -48,18 +48,18 @@ public class SessionManager {
     }
 
     public String getUserRole() {
-        return pref.getString(KEY_ROLE, "STAFF");
+        return pref.getString(KEY_ROLE, "ADMIN");
     }
 
     public String getFullName() {
-        return pref.getString(KEY_FULLNAME, "Nguoi dung");
+        return pref.getString(KEY_FULLNAME, "Chủ cửa hàng");
     }
 
     public boolean isAdmin() {
-        return "ADMIN".equalsIgnoreCase(getUserRole());
+        return true;
     }
 
     public boolean isStaff() {
-        return "STAFF".equalsIgnoreCase(getUserRole());
+        return true;
     }
 }

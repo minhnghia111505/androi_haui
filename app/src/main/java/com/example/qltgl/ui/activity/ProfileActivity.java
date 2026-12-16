@@ -90,7 +90,7 @@ public class ProfileActivity extends AppCompatActivity {
         String name = session.getFullName();
         binding.tvFullName.setText(name);
         binding.tvUserRole.setText("Chủ cửa hàng Giặt là");
-        binding.tvUserMeta.setText("Quản trị hệ thống (ADMIN)");
+        binding.tvUserMeta.setText("Quản trị hệ thống (Chủ tiệm)");
 
         if (!TextUtils.isEmpty(name)) {
             String[] parts = name.trim().split("\\s+");

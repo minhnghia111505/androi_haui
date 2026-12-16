@@ -152,7 +152,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put("password", tk.getPassword());
         values.put("hoTen", tk.getHoTen());
         values.put("email", tk.getEmail());
-        values.put("role", tk.getRole() != null ? tk.getRole() : "STAFF");
+        values.put("role", tk.getRole() != null ? tk.getRole() : "ADMIN");
 
         long result = db.insert(TABLE_TAI_KHOAN, null, values);
         return result != -1;

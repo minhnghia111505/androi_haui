@@ -1,7 +1,7 @@
 package com.example.qltgl.model;
 
 /**
- * Lớp đại diện cho đối tượng Tài khoản người dùng (ADMIN hoặc STAFF)
+ * Lớp đại diện cho đối tượng Tài khoản người dùng (Chủ cửa hàng)
  */
 public class TaiKhoan {
     private int id;
@@ -9,7 +9,7 @@ public class TaiKhoan {
     private String password;
     private String hoTen;
     private String email;
-    private String role; // "ADMIN" hoặc "STAFF"
+    private String role; // Mặc định "ADMIN" (Chủ cửa hàng)
 
     public TaiKhoan() {}
 

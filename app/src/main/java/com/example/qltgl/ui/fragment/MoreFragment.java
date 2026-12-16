@@ -46,7 +46,7 @@ public class MoreFragment extends Fragment {
         String fullName = session.getFullName();
         binding.tvFullName.setText(fullName);
         binding.tvUserRole.setText("Chủ cửa hàng Giặt là");
-        binding.tvUserMeta.setText("Quản trị hệ thống (ADMIN)");
+        binding.tvUserMeta.setText("Quản trị hệ thống (Chủ tiệm)");
 
         if (!TextUtils.isEmpty(fullName)) {
             String[] parts = fullName.trim().split("\\s+");
